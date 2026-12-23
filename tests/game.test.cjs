@@ -74,3 +74,13 @@ test('prestige preserves meta upgrades while resetting automation', () => {
   assert.equal(game.run('metaUpgrades[2].count'), 2);
   assert.equal(JSON.parse(game.storage.get(KEY)).aurReputation, 5);
 });
+test('the shown prestige requirement is the one the button enforces', () => {
+  for (const [rep, shown] of [[0, '1.000.000'], [5, '6.000.000']]) {
+    const need = (rep + 1) * 1_000_000;
+    const below = boot(save({packages:0,totalPackages:need - 1,aurReputation:rep,automationUpgrades:[]}));
+    assert.equal(below.nodes.get('prestige-req').innerText, shown);
+    assert.equal(below.nodes.get('prestige-btn').disabled, true);
+    const reached = boot(save({packages:0,totalPackages:need,aurReputation:rep,automationUpgrades:[]}));
+    assert.equal(reached.nodes.get('prestige-btn').disabled, false);
+  }
+});
