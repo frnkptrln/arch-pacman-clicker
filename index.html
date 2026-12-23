@@ -771,7 +771,7 @@ function advanceGame(now = Date.now()) {
     const gain = pps * seconds;
     packages = Math.min(ClickerPersistence.MAX_BALANCE, packages + gain);
     totalPackages = Math.min(ClickerPersistence.MAX_BALANCE, totalPackages + gain);
-    lastTick = Math.max(lastTick, now);
+    lastTick = now; // Also when the clock was set back, or production would stall until it catches up.
     return gain;
 }
 
