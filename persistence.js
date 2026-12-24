@@ -7,11 +7,12 @@
     "use strict";
     const MAX_OFFLINE_SECONDS = 8 * 60 * 60;
     const MAX_BALANCE = 1e100;
+    const MAX_COUNT = 2000; // For upgrades without a cap of their own: MAX_BALANCE pays for 1632 of the cheapest.
 
     function number(value, name, fallback = 0, maximum = MAX_BALANCE, integer = false) {
         if (value === undefined) return fallback;
         if (typeof value !== "number" || !Number.isFinite(value) || value < 0 ||
-            value > maximum || (integer && !Number.isSafeInteger(value))) {
+            value > maximum || (integer && !Number.isInteger(value))) {
             throw new Error(`Ungültiger Spielstand: ${name}`);
         }
         return value;
@@ -32,8 +33,9 @@
             version: 3,
             packages: number(data.packages, "Pakete"),
             totalPackages: number(data.totalPackages, "Run-Pakete"),
-            aurReputation: number(data.aurReputation, "Reputation", 0, Number.MAX_SAFE_INTEGER, true),
-            archCredits: number(data.archCredits, "Arch Credits", 0, Number.MAX_SAFE_INTEGER, true),
+            // The game takes both past Number.MAX_SAFE_INTEGER; JSON returns them unchanged.
+            aurReputation: number(data.aurReputation, "Reputation", 0, MAX_BALANCE, true),
+            archCredits: number(data.archCredits, "Arch Credits", 0, MAX_BALANCE, true),
             savedAt: data.savedAt === undefined ? null : number(data.savedAt, "Zeitpunkt", 0, 8.64e15, true)
         };
         if (result.totalPackages < result.packages) {
@@ -54,7 +56,7 @@
             }
             result[key] = definitions.map(def => ({
                 name: def.name,
-                count: number(byName.get(def.name)?.count, def.name, 0, def.maxCount || 1000, true)
+                count: number(byName.get(def.name)?.count, def.name, 0, def.maxCount || MAX_COUNT, true)
             }));
         }
         return result;

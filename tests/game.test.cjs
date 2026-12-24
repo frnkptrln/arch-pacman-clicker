@@ -49,6 +49,38 @@ test('offline production is consumed once, capped and independent of saved price
   const reloaded = boot(game.storage.get(KEY), {now});
   assert.equal(reloaded.run('packages'), 8*3600);
 });
+test('a prestige at, below and above the safe integer limit survives a reload', () => {
+  const limit = Number.MAX_SAFE_INTEGER;
+  for (const rep of [limit - 1, limit, limit + 1, 1e94]) {
+    const game = boot(save({totalPackages:rep * 1_000_000}));
+    game.run('startOver()');
+    assert.equal(game.run('aurReputation'), rep);
+    const reloaded = boot(game.storage.get(KEY));
+    assert.equal(reloaded.run('aurReputation'), rep);
+    assert.equal(reloaded.run('archCredits'), game.run('archCredits'));
+    assert.equal(reloaded.run('pps'), game.run('pps'));
+  }
+});
+test('a save that an older version wrote above that limit is restored', () => {
+  const written = '{"version":3,"savedAt":10000,"packages":299999999999993,"totalPackages":300000000000003,' +
+    '"aurReputation":10000000000000000,"archCredits":2000000000000003,"automationUpgrades":[{"name":"pacbot","count":1},' +
+    '{"name":"compiler","count":0},{"name":"aur_helper","count":0},{"name":"derivate","count":0}],"clickUpgrades":[' +
+    '{"name":"opt_mouse","count":0},{"name":"mech_key","count":0},{"name":"caching","count":0}],"systemUpgrades":[' +
+    '{"name":"multi_core","count":0}],"metaUpgrades":[{"name":"meta_rep_eff","count":0},{"name":"meta_pps_rep","count":0},' +
+    '{"name":"meta_click","count":2}]}';
+  const game = boot(written);
+  assert.equal(game.run('aurReputation'), 1e16);
+  assert.equal(game.run('archCredits'), 2000000000000003);
+  assert.equal(game.run('packages'), 299999999999993);
+  assert.equal(game.storage.get(KEY), written);
+});
+test('the largest upgrade count that the game can pay for survives a reload', () => {
+  const game = boot(save());
+  game.run('while (automationUpgrades[0].cost <= 1e100) { packages = totalPackages = 1e100; buyAutomationUpgrade(0); }');
+  game.run('saveGame()');
+  assert.equal(game.run('automationUpgrades[0].count'), 1632);
+  assert.equal(boot(game.storage.get(KEY)).run('automationUpgrades[0].count'), 1632);
+});
 test('elapsed production settles before a purchase changes the rate', () => {
   const game = boot(save({packages:1000,totalPackages:1000}), {now:10_000});
   game.setNow(20_000);
