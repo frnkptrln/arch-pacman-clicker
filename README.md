@@ -47,8 +47,9 @@ Tests cover save migration, validation, offline timing and startup recovery.
 Startup, buttons, elapsed production and prestige also run in a Node DOM stub.
 Layout, reload, export download, import through the file chooser and recovery
 from a corrupted save were checked once in headless Chromium at 1440 and 390 px
-width. The system's own file dialogs, Firefox and physical iOS/Safari checks
-remain open.
+width. On 24 December 2026 the buttons, layout, reload, import and recovery were
+also checked in Firefox 162 and in WebKitGTK 2.52, Safari's engine on Linux. The
+system's own file dialogs, Safari itself and physical iOS checks remain open.
 
 ---
 

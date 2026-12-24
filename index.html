@@ -703,6 +703,12 @@ function updateUI() {
     updateTabTitle();
 }
 
+// gameLoop passes ten times a second, and WebKit drops a click when the text under the
+// pointer is replaced between press and release: write a label only when it changes.
+function setLabel(button, text) {
+    if (button.textContent !== text) button.textContent = text;
+}
+
 function updateUpgradeButton(name, cost, count, countId, currentPackages) {
     const button    = document.getElementById(`buy-${name}`);
     const countSpan = document.getElementById(countId);
@@ -718,9 +724,9 @@ function updateUpgradeButton(name, cost, count, countId, currentPackages) {
     button.disabled = !canAfford;
 
     if (atCap) {
-        button.innerText = "Max";
+        setLabel(button, "Max");
     } else {
-        button.innerText = `Kaufen (${numFormatter.format(cost)} P)`;
+        setLabel(button, `Kaufen (${numFormatter.format(cost)} P)`);
     }
 
     if (maxCount) {
@@ -741,9 +747,9 @@ function updateMetaUpgradeButton(upgrade) {
     button.disabled = !canAfford;
 
     if (atCap) {
-        button.innerText = "Max";
+        setLabel(button, "Max");
     } else {
-        button.innerText = `Kaufen (${upgrade.costAC} AC)`;
+        setLabel(button, `Kaufen (${upgrade.costAC} AC)`);
     }
 
     if (upgrade.maxCount) {
