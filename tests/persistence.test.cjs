@@ -30,6 +30,18 @@ test('invalid balances, counts and timestamps are rejected before restoring', ()
   assert.throws(() => normalizeSave({...legacy(), systemUpgrades:[{name:'core',count:21}]}, groups));
   assert.throws(() => normalizeSave({...legacy(), totalPackages:1}, groups));
 });
+test('reputation and credits are read at, below and above the safe integer limit', () => {
+  const limit = Number.MAX_SAFE_INTEGER;
+  for (const value of [0, limit - 1, limit, limit + 1, 1e94]) {
+    const save = normalizeSave({...legacy(), aurReputation:value, archCredits:value}, groups);
+    assert.equal(save.aurReputation, value);
+    assert.equal(save.archCredits, value);
+  }
+  for (const value of [-1, 0.5, 1e101, NaN, Infinity, '5']) {
+    assert.throws(() => normalizeSave({...legacy(), aurReputation:value}, groups));
+    assert.throws(() => normalizeSave({...legacy(), archCredits:value}, groups));
+  }
+});
 test('unrelated JSON, duplicates and unknown versions cannot replace a game', () => {
   for (const data of [null, [], {}, {hello:'world'}, {...legacy(), version:99},
     {...legacy(), automationUpgrades:{}},
