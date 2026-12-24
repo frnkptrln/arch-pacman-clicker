@@ -74,6 +74,13 @@ test('a save that an older version wrote above that limit is restored', () => {
   assert.equal(game.run('packages'), 299999999999993);
   assert.equal(game.storage.get(KEY), written);
 });
+test('the largest upgrade count that the game can pay for survives a reload', () => {
+  const game = boot(save());
+  game.run('while (automationUpgrades[0].cost <= 1e100) { packages = totalPackages = 1e100; buyAutomationUpgrade(0); }');
+  game.run('saveGame()');
+  assert.equal(game.run('automationUpgrades[0].count'), 1632);
+  assert.equal(boot(game.storage.get(KEY)).run('automationUpgrades[0].count'), 1632);
+});
 test('elapsed production settles before a purchase changes the rate', () => {
   const game = boot(save({packages:1000,totalPackages:1000}), {now:10_000});
   game.setNow(20_000);

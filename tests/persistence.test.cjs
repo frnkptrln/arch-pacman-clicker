@@ -23,7 +23,7 @@ test('invalid balances, counts and timestamps are rejected before restoring', ()
   for (const value of [-1, NaN, Infinity, '42', null]) {
     assert.throws(() => normalizeSave({...legacy(), packages:value}, groups));
   }
-  for (const count of [-1, 0.5, 1001, Infinity, '2']) {
+  for (const count of [-1, 0.5, 2001, Infinity, '2']) {
     assert.throws(() => normalizeSave({...legacy(), automationUpgrades:[{name:'pacbot',count}]}, groups));
   }
   assert.throws(() => normalizeSave({...legacy(), savedAt:'yesterday'}, groups));

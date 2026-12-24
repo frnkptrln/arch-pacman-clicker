@@ -7,6 +7,7 @@
     "use strict";
     const MAX_OFFLINE_SECONDS = 8 * 60 * 60;
     const MAX_BALANCE = 1e100;
+    const MAX_COUNT = 2000; // For upgrades without a cap of their own: MAX_BALANCE pays for 1632 of the cheapest.
 
     function number(value, name, fallback = 0, maximum = MAX_BALANCE, integer = false) {
         if (value === undefined) return fallback;
@@ -55,7 +56,7 @@
             }
             result[key] = definitions.map(def => ({
                 name: def.name,
-                count: number(byName.get(def.name)?.count, def.name, 0, def.maxCount || 1000, true)
+                count: number(byName.get(def.name)?.count, def.name, 0, def.maxCount || MAX_COUNT, true)
             }));
         }
         return result;
