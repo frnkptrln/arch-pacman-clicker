@@ -91,6 +91,15 @@ test('elapsed production settles before a purchase changes the rate', () => {
   game.run('gameLoop()');
   assert.equal(game.run('packages'), 920);
 });
+test('production continues after the system clock is set back', () => {
+  const game = boot(save(), {now:10_000_000});
+  game.setNow(6_400_000); // one hour back: nothing is credited for the jump itself
+  game.run('gameLoop()');
+  assert.equal(game.run('packages'), 0);
+  game.setNow(6_410_000);
+  game.run('gameLoop()');
+  assert.equal(game.run('packages'), 10); // 10 seconds at 1 PPS
+});
 test('invalid imports cannot partly replace live state', () => {
   const game = boot(save({packages:40,totalPackages:40}));
   assert.throws(() => game.run('restoreGame({packages:999, totalPackages:999, automationUpgrades:{}})'));

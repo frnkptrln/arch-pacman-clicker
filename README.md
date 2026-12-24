@@ -45,8 +45,10 @@ node --test tests/*.test.cjs
 
 Tests cover save migration, validation, offline timing and startup recovery.
 Startup, buttons, elapsed production and prestige also run in a Node DOM stub.
-Visual browser, file-picker/download and physical iOS/Safari checks remain open;
-the available browser download failed in this environment.
+Layout, reload, export download, import through the file chooser and recovery
+from a corrupted save were checked once in headless Chromium at 1440 and 390 px
+width. The system's own file dialogs, Firefox and physical iOS/Safari checks
+remain open.
 
 ---
 
